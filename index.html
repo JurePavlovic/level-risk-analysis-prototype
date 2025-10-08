@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Analysis Tool - The Eight Questions</title>
+    <link href="styles.css?v=1.0" rel="stylesheet">
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Your scripts - note the order is important -->
+    <script src="visualization.js" defer></script>
+    <script src="form-validator.js" defer></script>
+    <script src="risk-calculator.js" defer></script>
+    <script src="results-display.js" defer></script>
+    <script src="form-handler.js" defer></script>
+
+    <!-- Your styles -->
+    <style>
+        #visualization-container {
+            width: 90%;
+            height: 740px;
+            margin-bottom: 2rem;
+            background-color: white;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        #probability-chart {
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Risk Analysis Tool - The Eight Questions</h1>
+        
+        <form id="riskAnalysisForm">
+            <div id="questions-1-4">
+                <!-- Question 1 -->
+                <div class="form-group">
+                    <div class="question-title">
+                        Question 1: What is your estimated <b>maximum gain</b> if we do not settle?
+                    </div>
+                    <div class="question-subtitle">
+                        (Best Alternative to a Negotiated Agreement, or BATNA)
+                    </div>
+                    <div>
+                        <input type="number" id="batna" name="batna" placeholder="Enter amount" required class="mb-2">
+                        <textarea id="batnaNote" name="batnaNote" rows="2" 
+                            placeholder="Add notes about your BATNA calculation (optional)" 
+                            class="w-full p-2 border rounded text-sm"></textarea>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="form-group">
+                    <div class="question-title">
+                        Question 2: What is your estimated <b>maximum loss</b> if we do not settle?
+                    </div>
+                    <div class="question-subtitle">
+                        (Worst Alternative to a Negotiated Agreement, or WATNA)
+                    </div>
+                    <div>
+                        <input type="number" id="watna" name="watna" placeholder="Enter amount" required class="mb-2">
+                        <textarea id="watnaNote" name="watnaNote" rows="2" 
+                            placeholder="Add notes about your WATNA calculation (optional)" 
+                            class="w-full p-2 border rounded text-sm"></textarea>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="form-group">
+                    <div class="question-title">
+                        Question 3: What is the <b>most likely amount</b> you would receive/pay <b>if you win</b>?
+                    </div>
+                    <div class="question-subtitle">
+                        (a negative amount means you pay)
+                    </div>
+                    <div>
+                        <input type="number" id="expectedGain" name="expectedGain" required step="0.01" 
+                               placeholder="Enter expected gain" class="currency-input">
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="form-group">
+                    <div class="question-title">
+                        Question 4: What is the <b>most likely amount</b> you would receive/pay <b>if you lose</b>?
+                    </div>
+                    <div class="question-subtitle">
+                        (a negative amount means you pay)
+                    </div>
+                    <div>
+                        <input type="number" id="expectedLoss" name="expectedLoss" required step="0.01" 
+                               placeholder="Enter expected loss" class="currency-input">
+                    </div>
+                </div>
+            </div>
+
+            <div id="questions-5-8">
+                <!-- Question 5 -->
+                <div class="form-group">
+                    <div class="question-title">
+                        Question 5: Based on your understanding, what is the <b>probability of a complete win</b>?
+                    </div>
+                    <div class="question-subtitle">
+                        (where the other side does NOT recover on at least one claim)
+                    </div>
+                    <div>
+                        <select id="probabilityCategory" name="probabilityCategory" required>
+                            <option value="">Select probability</option>
+                            <option value="A">Very High (80% - 100%)</option>
+                            <option value="B">High (60% - 80%)</option>
+                            <option value="C">Medium (40% - 60%)</option>
+                            <option value="D">Low (20% - 40%)</option>
+                            <option value="E">Very Low (0% - 20%)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Question 6 -->
+                <div class="form-group">
+                    <div class="question-title">
+                        Question 6: What estimated <b>legal costs</b> do you expect to incur if the case goes to arbitration/trial?
+                    </div>
+                    <div class="question-subtitle">
+                        Include attorney fees, court costs, expert witnesses, etc.
+                    </div>
+                    <div class="legal-fees-container">
+                        <div class="standard-fees">
+                            <input type="number" id="legalCosts" name="legalCosts" step="0.01" min="0" placeholder="Enter standard legal costs">
+                        </div>
+                        <div class="fee-divider">OR</div>
+                        <div class="contingency-fees">
+                            <span>if Contingency Fee:</span>
+                            <input type="number" id="contingencyPercentage" name="contingencyPercentage" step="0.1" min="0" max="100" class="narrow-input" placeholder="Contingency %">
+                            <span>,</span>
+                            <input type="number" id="fixedFees" name="fixedFees" step="0.01" min="0" class="narrow-input" placeholder="Estimated fixed fees">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 7 -->
+                <div class="form-group">
+                    <div class="question-title">
+                        Question 7: <b>How long</b> do you anticipate the litigation process will take until final resolution?
+                    </div>
+                    <div class="question-subtitle">
+                        Timeline considerations: Time to complete discovery, time to reach trial/arbitration date, expected duration.
+                    </div>
+                    <div>
+                        <input type="number" id="timeInTrial" name="timeInTrial" required min="1" max="120" 
+                               placeholder="Enter months" class="month-input">
+                    </div>
+                </div>
+
+                <!-- Question 8 -->
+                <div class="form-group">
+                    <div class="question-title">
+                        Question 8: Any specific factors that significantly impact the outcome of your case?
+                    </div>
+                    <div class="question-subtitle">
+                        Only rate items that will have a significant impact:
+                    </div>
+                    <div class="factors-container">
+                        <div class="factor-group">
+                            <label>Documentary evidence:</label>
+                            <select id="docEvidence" name="docEvidence" required>
+                                <option value="N/A">N/A</option>
+                                <option value="STRONG">STRONG</option>
+                                <option value="WEAK">WEAK</option>
+                            </select>
+                        </div>
+
+                        <div class="factor-group">
+                            <label>Witness testimony & availability:</label>
+                            <select id="witness" name="witness" required>
+                                <option value="N/A">N/A</option>
+                                <option value="STRONG">STRONG</option>
+                                <option value="WEAK">WEAK</option>
+                            </select>
+                        </div>
+
+                        <div class="factor-group">
+                            <label>Legal precedents:</label>
+                            <select id="legalPrecedents" name="legalPrecedents" required>
+                                <option value="N/A">N/A</option>
+                                <option value="STRONG">STRONG</option>
+                                <option value="WEAK">WEAK</option>
+                            </select>
+                        </div>
+
+                        <div class="factor-group">
+                            <label>Expert opinions:</label>
+                            <select id="expertOpinions" name="expertOpinions" required>
+                                <option value="N/A">N/A</option>
+                                <option value="STRONG">STRONG</option>
+                                <option value="WEAK">WEAK</option>
+                            </select>
+                        </div>
+
+                        <div class="factor-group">
+                            <label>Opposition's case:</label>
+                            <select id="oppositionCase" name="oppositionCase" required>
+                                <option value="N/A">N/A</option>
+                                <option value="STRONG">STRONG</option>
+                                <option value="WEAK">WEAK</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Settings Section -->
+            <div class="advanced-settings">
+                <div id="advancedToggle" class="advanced-header">
+                    <span class="advanced-title">Advanced Settings</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+
+                <div id="advancedContent" class="advanced-content">
+                    <!-- Probability Limits -->
+                    <div class="settings-group">
+                        <h3 class="settings-title">Probability Limits</h3>
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <label for="maxProbability">Maximum Probability of Winning (%)</label>
+                                <input type="number" id="maxProbability" name="maxProbability" value="95" min="0" max="100">
+                            </div>
+                            <div class="setting-item">
+                                <label for="minProbability">Minimum Probability of Winning (%)</label>
+                                <input type="number" id="minProbability" name="minProbability" value="5" min="0" max="100">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Probability Scale -->
+                    <div class="settings-group">
+                        <h3 class="settings-title">Probability Scale Defaults (%)</h3>
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <label for="probA">Very High (A)</label>
+                                <input type="number" id="probA" name="probA" value="90" min="0" max="100">
+                            </div>
+                            <div class="setting-item">
+                                <label for="probB">High (B)</label>
+                                <input type="number" id="probB" name="probB" value="70" min="0" max="100">
+                            </div>
+                            <div class="setting-item">
+                                <label for="probC">Medium (C)</label>
+                                <input type="number" id="probC" name="probC" value="50" min="0" max="100">
+                            </div>
+                            <div class="setting-item">
+                                <label for="probD">Low (D)</label>
+                                <input type="number" id="probD" name="probD" value="30" min="0" max="100">
+                            </div>
+                            <div class="setting-item">
+                                <label for="probE">Very Low (E)</label>
+                                <input type="number" id="probE" name="probE" value="10" min="0" max="100">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Factor Impact Values -->
+                    <div class="settings-group">
+                        <h3 class="settings-title">Factor Impact Values (%)</h3>
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <label for="strongImpact">Strong Impact</label>
+                                <input type="number" id="strongImpact" name="strongImpact" value="10" min="-100" max="100">
+                            </div>
+                            <div class="setting-item">
+                                <label for="weakImpact">Weak Impact</label>
+                                <input type="number" id="weakImpact" name="weakImpact" value="-10" min="-100" max="100">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Other Settings -->
+                    <div class="settings-group">
+                        <h3 class="settings-title">Other Settings</h3>
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <label for="settlementOffer">Settlement Offer Percentage (%)</label>
+                                <input type="number" id="settlementOffer" name="settlementOffer" value="80" min="0" max="100">
+                            </div>
+                            <div class="setting-item">
+                                <label for="discountRate">Discount Rate (%)</label>
+                                <input type="number" id="discountRate" name="discountRate" value="5" min="0" max="100">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button type="button" class="button button-secondary" onclick="resetToDefaults()">Reset to Defaults</button>
+                    </div>
+                </div> 
+            </div>
+
+            <button type="submit" class="button">Calculate Risk Analysis</button>
+        </form>
+
+        <div id="results"></div>
+    </div>
+</body>
+</html>
